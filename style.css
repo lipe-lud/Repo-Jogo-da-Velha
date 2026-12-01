@@ -1,37 +1,62 @@
 body {
-  font-family: Arial, sans-serif;
-  margin: 20px;
-  background-color: #f0f0f0;
+    font-family: Arial, sans-serif;
+    background-color: #FADADD;
+    text-align: center;
+    margin: 20px;
 }
 
 h1 {
-  color: darkblue;
+    color: #AD1457;
+}
+
+#hora {
+    font-size: 22px;
+    font-weight: bold;
+    color: #AD1457;
+}
+
+#config {
+    margin: 20px;
 }
 
 #tabuleiro {
-  display: grid;
-  grid-template-columns: repeat(3, 80px);
-  gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    gap: 4px;
+    justify-content: center;
 }
 
 .casa {
-  width: 80px;
-  height: 80px;
-  font-size: 40px;
-  background-color: white;
-  border: 2px solid black;
-  cursor: pointer;
+    width: 80px;
+    height: 80px;
+    font-size: 40px;
+    background-color: white;
+    border: 2px solid black;
+    cursor: pointer;
 }
 
 .casa:hover {
-  background-color: lightyellow;
+    background-color: lightyellow;
+}
+
+.casa.x {
+    color: #6A1B9A;
+}
+
+.casa.o {
+    color: #1976D2;
 }
 
 #mensagem {
-  font-weight: bold;
-  color: green;
+    font-weight: bold;
+    color: #D81B60;
+}
+
+button {
+    cursor: pointer;
+    color: #C2185B
 }
 
 .escondido {
-  display: none;
+    display: none;
 }
