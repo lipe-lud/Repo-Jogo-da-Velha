@@ -161,11 +161,12 @@ function desenhar() {
     }
 }
 
-  }
+  
   textoPlacar.innerText =
     nome1 + " (X): " + placar.X +
     " | " + nome2 + " (O): " + placar.O +
     " | Empates: " + placar.empate;
+}
 
 function jogar(i) {
   tabuleiro[i] = vez;
