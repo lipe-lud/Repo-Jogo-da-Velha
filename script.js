@@ -93,7 +93,7 @@ selectModo.addEventListener("change", function () {
   }
 });
 
-form.addEventListner("submit", function iniciarJogoConfigurado(evento) {
+form.addEventListener("submit", function iniciarJogoConfigurado(evento) {
   evento.preventDefault(); // pra pagina nao recarregar
 
   nome1 = inputNome1.value.trim();
@@ -118,7 +118,7 @@ form.addEventListner("submit", function iniciarJogoConfigurado(evento) {
   quemComeca = "X";
   salvarDados();
   mostrarJogo();
-}
+})
 
 // ---------- o jogo ----------
 
@@ -149,12 +149,23 @@ function vezDoComputador() {
 function desenhar() {
   for (var i = 0; i < casas.length; i++) {
     casas[i].innerText = tabuleiro[i];
+
+    casas[i].classList.remove("x", "o");
+
+    if (tabuleiro[i] == "X") {
+        casas[i].classList.add("x");
+    }
+
+    if (tabuleiro[i] == "O") {
+        casas[i].classList.add("o");
+    }
+}
+
   }
   textoPlacar.innerText =
     nome1 + " (X): " + placar.X +
     " | " + nome2 + " (O): " + placar.O +
     " | Empates: " + placar.empate;
-}
 
 function jogar(i) {
   tabuleiro[i] = vez;
@@ -245,6 +256,26 @@ function jogadaComputador() {
   var sorteada = vazias[Math.floor(Math.random() * vazias.length)];
   jogar(sorteada);
 }
+
+//relógio
+
+function atualizarRelogio() {
+    var agora = new Date();
+
+    var horario = agora.toLocaleTimeString("pt-BR", {
+        timeZone: "Europe/Monaco",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+    });
+
+    document.getElementById("hora").innerText = horario;
+}
+
+atualizarRelogio();
+
+setInterval(atualizarRelogio, 1000);
+
 
 // ---------- botoes ----------
 
