@@ -1,21 +1,22 @@
-// =====================================================
+//=====================================================
 // JOGO DA VELHA - meu primeiro jogo em JS :)
 // =====================================================
 
 // Onde salvar os dados? Anotacao pra eu lembrar:
 // - localStorage: fica salvo no navegador PRA SEMPRE (ate eu apagar).
-//   Fecha o navegador, abre de novo e ta la. <- usei esse!
+// Fecha o navegador, abre de novo e ta la. <- usei esse!
 // - sessionStorage: igualzinho o localStorage (mesmos comandos),
-//   mas some quando fecha a aba.
+// mas some quando fecha a aba.
 // - cookies: tambem ficam salvos, mas vao junto pro servidor em toda
-//   requisicao, tem tamanho pequeno (~4kb) e sao chatos de ler no JS
-//   (document.cookie vira uma string "a=1; b=2"). Abrindo o arquivo
-//   direto (file://) as vezes nem funciona.
+// requisicao, tem tamanho pequeno (~4kb) e sao chatos de ler no JS
+// (document.cookie vira uma string "a=1; b=2"). Abrindo o arquivo
+// direto (file://) as vezes nem funciona.
 
 // variaveis do jogo
 var tabuleiro = ["", "", "", "", "", "", "", "", ""];
 var vez = "X";
 var quemComeca = "X";
+var partidasterminadas = 0;
 var jogoAcabou = false;
 var placar = { X: 0, O: 0, empate: 0 };
 var nome1 = "";
@@ -26,7 +27,7 @@ var modo = "computador";
 var linhasVencedoras = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8], // linhas
   [0, 3, 6], [1, 4, 7], [2, 5, 8], // colunas
-  [0, 4, 8], [2, 4, 6]             // diagonais
+  [0, 4, 8], [2, 4, 6] // diagonais
 ];
 
 // pegando os elementos do html
@@ -48,6 +49,7 @@ function salvarDados() {
   localStorage.setItem("nome2", nome2);
   localStorage.setItem("modo", modo);
   localStorage.setItem("quemComeca", quemComeca);
+
   // localStorage so guarda texto, entao o objeto vira JSON
   localStorage.setItem("placar", JSON.stringify(placar));
 }
@@ -153,15 +155,14 @@ function desenhar() {
     casas[i].classList.remove("x", "o");
 
     if (tabuleiro[i] == "X") {
-        casas[i].classList.add("x");
+      casas[i].classList.add("x");
     }
 
     if (tabuleiro[i] == "O") {
-        casas[i].classList.add("o");
+      casas[i].classList.add("o");
     }
-}
+  }
 
-  
   textoPlacar.innerText =
     nome1 + " (X): " + placar.X +
     " | " + nome2 + " (O): " + placar.O +
@@ -184,6 +185,7 @@ function jogar(i) {
   } else {
     vez = "X";
   }
+
   textoMensagem.innerText = "Vez de " + nomeDe(vez) + " (" + vez + ")";
   desenhar();
 
@@ -221,11 +223,18 @@ function verificarVencedor() {
 }
 
 function fimDeJogo(resultado) {
+partidasterminadas++;
+
+if (partidasterminadas == 2) {
+    quemComeca = quemComeca == "X" ? "O" : "X";
+    partidasConcluidas = 0;
+}
   jogoAcabou = true;
 
   if (resultado == "empate") {
     placar.empate++;
     textoMensagem.innerText = "Deu velha!";
+
     // no empate alterna quem comeca
     if (quemComeca == "X") {
       quemComeca = "O";
@@ -235,12 +244,15 @@ function fimDeJogo(resultado) {
   } else {
     placar[resultado]++;
     textoMensagem.innerText = nomeDe(resultado) + " ganhou!!!";
+
     // quem ganhou comeca a proxima
     quemComeca = resultado;
   }
 
   salvarDados();
 }
+
+// ---------- JOGADA DO COMPUTADOR ALTERADA ----------
 
 function jogadaComputador() {
   if (jogoAcabou) return;
@@ -253,30 +265,51 @@ function jogadaComputador() {
     }
   }
 
-  // escolhe uma aleatoria
-  var sorteada = vazias[Math.floor(Math.random() * vazias.length)];
-  jogar(sorteada);
+  if (vazias.length == 0) return;
+
+  var escolha = -1;
+
+  // verifica se o jogador X pode vencer na proxima jogada
+  for (var i = 0; i < vazias.length; i++) {
+    var casa = vazias[i];
+
+    tabuleiro[casa] = "X";
+    var resultado = verificarVencedor();
+    tabuleiro[casa] = "";
+
+    // se X venceria, o computador bloqueia
+    if (resultado == "X") {
+      escolha = casa;
+      break;
+    }
+  }
+
+  // se nao houver ameaca, escolhe uma casa aleatoria
+  if (escolha == -1) {
+    escolha = vazias[Math.floor(Math.random() * vazias.length)];
+  }
+
+  jogar(escolha);
 }
 
-//relógio
+// ---------- relogio ----------
 
 function atualizarRelogio() {
-    var agora = new Date();
+  var agora = new Date();
 
-    var horario = agora.toLocaleTimeString("pt-BR", {
-        timeZone: "Europe/Monaco",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-    });
+  var horario = agora.toLocaleTimeString("pt-BR", {
+    timeZone: "Europe/Monaco",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
 
-    document.getElementById("hora").innerText = horario;
+  document.getElementById("hora").innerText = horario;
 }
 
 atualizarRelogio();
 
 setInterval(atualizarRelogio, 1000);
-
 
 // ---------- botoes ----------
 
@@ -306,6 +339,7 @@ document.getElementById("btn-trocar").addEventListener("click", function () {
   localStorage.removeItem("modo");
   localStorage.removeItem("quemComeca");
   localStorage.removeItem("placar");
+
   inputNome1.value = "";
   inputNome2.value = "";
   mostrarConfig();
